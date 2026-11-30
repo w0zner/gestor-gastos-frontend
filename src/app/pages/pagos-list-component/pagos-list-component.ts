@@ -5,13 +5,20 @@ import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
 import { collection, Firestore } from 'firebase/firestore';
 import { collectionData } from '@angular/fire/firestore';
-import { forkJoin } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { combineLatest, forkJoin, map, switchMap } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { SidebarService } from '../../services/sidebar-service';
 import { ToastService } from '../../services/toast-service';
 import { Pago } from '../../interfaces/pago';
 import { TypeResponse } from '../../interfaces/operation-response';
 import { ConfirmationModalComponent } from '../confirmation-modal-component/confirmation-modal-component';
+type Periodo = 'actual' | 'pasado' | 'antepasado';
+
+export type NivelEstado = {
+  color: 'verde' | 'amarillo' | 'naranjado' | 'rojo';
+  daisyClass: string;
+  mensaje: string;
+};
 
 @Component({
   selector: 'app-pagos-list-component',
@@ -43,7 +50,33 @@ export class PagosListComponent {
   listaPagos = signal<Pago[]>([]);
   cantidadPagos = signal(0);
 
-  pagosRaw = toSignal(this.pagosService.getPagosDelUsuario(this.mesActual, this.anhoActual), { initialValue: [] });
+  periodoSeleccionado = signal<Periodo>('actual');
+
+  filtroFecha = computed(() => {
+    const periodo = this.periodoSeleccionado();
+    if (periodo === 'pasado') return this.restarMeses(1);
+    if (periodo === 'antepasado') return this.restarMeses(2);
+    return { mes: this.mesActual, anho: this.anhoActual };
+  })
+
+  private restarMeses(offset: number): { mes: number; anho: number } {
+    const baseZero = this.mesActual - 1 - offset;
+    const deltaAnho = Math.floor(baseZero / 12);
+    const mesNormalizado = ((baseZero % 12) + 12) % 12 + 1;
+
+    return {
+      mes: mesNormalizado,
+      anho: this.anhoActual + deltaAnho,
+    };
+  }
+
+  //pagosRaw = toSignal(this.pagosService.getPagosDelUsuario(this.mesActual, this.anhoActual), { initialValue: [] });
+  pagosRaw = toSignal(
+    toObservable(this.filtroFecha).pipe(
+      switchMap(({ mes, anho }) => this.pagosService.getPagosDelUsuario(mes, anho))
+    ),
+    { initialValue: [] }
+  );
   categorias = toSignal(this.pagosService.getCategorias(), { initialValue: [] });
   estados = toSignal(this.pagosService.getEstados(), { initialValue: [] });
 
@@ -108,9 +141,74 @@ export class PagosListComponent {
       });
   });
 
+  private periodoActual = { mes: this.mesActual, anho: this.anhoActual };
+  private periodoPasado = this.restarMeses(1);
+  private periodoAntepasado = this.restarMeses(2);
+
+  private resumenPendientes = toSignal(
+    combineLatest({
+      actual: this.pagosService.getPagosDelUsuario(this.periodoActual.mes, this.periodoActual.anho),
+      pasado: this.pagosService.getPagosDelUsuario(this.periodoPasado.mes, this.periodoPasado.anho),
+      antepasado: this.pagosService.getPagosDelUsuario(
+        this.periodoAntepasado.mes,
+        this.periodoAntepasado.anho
+      ),
+    }).pipe(
+      map(({ actual, pasado, antepasado }) => ({
+        pendienteActual: actual.find((p) => p.estadoNombre === 'Sin empezar'),
+        pendientePasado: pasado.some((p) => p.estadoNombre === 'Sin empezar'),
+        pendienteAntepasado: antepasado.some((p) => p.estadoNombre === 'Sin empezar'),
+      }))
+    ),
+    {
+      initialValue: {
+        pendienteActual: false,
+        pendientePasado: false,
+        pendienteAntepasado: false,
+      },
+    }
+  );
+
+  estadoPago = computed<NivelEstado>(() => {
+    const { pendienteActual, pendientePasado, pendienteAntepasado } = this.resumenPendientes();
+
+    if (pendienteAntepasado) {
+      return {
+        color: 'rojo',
+        daisyClass: 'status-error',
+        mensaje: 'Tienes pagos pendientes del mes antepasado',
+      };
+    }
+
+    if (pendientePasado) {
+      return {
+        color: 'naranjado',
+        // Si tu versión de DaisyUI no tiene status-orange, usa status-warning o una clase custom con color naranja
+        daisyClass: 'status-warning text-orange-500',
+        mensaje: 'Tienes pagos pendientes del mes pasado',
+      };
+    }
+
+    if (pendienteActual) {
+      return {
+        color: 'amarillo',
+        daisyClass: 'status-warning',
+        mensaje: 'Tienes pagos pendientes este mes',
+      };
+    }
+
+    return {
+      color: 'verde',
+      daisyClass: 'status-success',
+      mensaje: 'Todos los pagos están al día',
+    };
+  });
+
 
   constructor() {
     effect(() => {
+      console.log(this.filtroFecha())
+      console.log(this.resumenPendientes())
       // Esto se disparará dos veces: primero con [] y luego con los datos reales cuando lleguen de Firebase
       //console.log('Datos actuales de la señal pagos():', this.pagosRaw());
       //console.log('Datos actuales de la señal categorias():', this.categorias());

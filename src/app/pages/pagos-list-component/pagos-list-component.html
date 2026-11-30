@@ -1,33 +1,36 @@
 <div class="overflow-x-auto animate__animated animate__fadeIn">
     <header class="flex justify-between items-center w-full">
-        <h4 class="font-bold text-lg mb-2">Mis Pagos <div class="badge badge-ghost badge-outline">{{ pagos().length }}
+        <h4 class="font-bold text-lg mb-2">Mis Pagos
+            <div class="tooltip tooltip-bottom mr-3" [attr.data-tip]="estadoPago().mensaje">
+                <div class="flex items-center gap-2">
+                    <span class="status" [class]="estadoPago().daisyClass" [attr.aria-label]="estadoPago().mensaje">
+                    </span>
+                </div>
+            </div>
+
+            <div class="badge badge-ghost badge-outline">{{ pagos().length }}
             </div>
         </h4>
         <div class="flex space-x-2">
-            <!--  <a role="button" class="btn btn-neutral" routerLink="/inicio/plantillas">
-                <i class="fi fi-ss-eye"></i>
-                Ver plantillas
-            </a> -->
-
+            <div>
+                <select class="select select-bordered" [value]="periodoSeleccionado()"
+                    (change)="periodoSeleccionado.set($any($event.target).value)">
+                    <option value="actual">Mes actual</option>
+                    <option value="pasado">Mes pasado</option>
+                    <option value="antepasado">Mes antepasado</option>
+                </select>
+            </div>
             <div class="tooltip tooltip-bottom" data-tip="Inicializar mes">
                 <button class="btn btn-neutral" (click)="inicializarMesGastos()" aria-label="Inicializar mes">
                     <i class="fi fi-rr-home-location-alt"></i>
                     <span class="hidden sm:inline">Iniciar mes</span>
                 </button>
             </div>
-            <!--             <button class="btn btn-neutral" (click)="sidebarService.toggle()">
-                <i class="fi fi-bs-list"></i>
-            </button> -->
-
-            <!-- <button class="btn btn-neutral" (click)="copiar()">
-                <i class="fi fi-br-plus"></i>
-                Agregar
-            </button> -->
         </div>
     </header>
 
     <!-- Conteo de estados y cantidades -->
-    <div class="flex flex-wrap items-center gap-2 mt-2">
+    <div class="flex flex-wrap items-center gap-2 mt-4">
         @for (item of conteoPorEstado(); track item.id) {
         @if(item.nombre === 'Sin empezar' || item.cantidad > 0) {
         <div class="badge badge-soft whitespace-nowrap gap-1.5 px-3 py-1 text-xs sm:text-sm font-medium border border-base-300"
