@@ -149,8 +149,8 @@ export class PlantillasListComponent {
       });
   }
 
-  existeConcepto(concepto: string,mesActual: number, anhoActual: number) {
-console.log("Buscando concepto ssdf")
+  existeConcepto(concepto: string, mesActual: number, anhoActual: number) {
+    console.log("Buscando concepto ssdf")
     if (!this.pagosRaw().length) return [];
 
     const buscaConcepto = this.pagosRaw().find((item) => item.concepto === concepto);
@@ -166,15 +166,16 @@ console.log("Buscando concepto ssdf")
     const templateId = pago.id;
 
     if (this.existeConcepto(pago.concepto, mesActual, anhoActual)) {
-        return this.toastService.showFromResponse(buildResponse(TypeResponse.WARNING, `El concepto "${pago.concepto}" ya existe en la lista de pagos de este mes.`));
+      return this.toastService.showFromResponse(buildResponse(TypeResponse.WARNING, `El concepto "${pago.concepto}" ya existe en la lista de pagos de este mes.`));
     }
 
     this.pagosService.copiarPlantilla(this.coleccion_local, this.coleccion_foranea, templateId!, mesActual, anhoActual)
-      .then(() => {
-        console.log('Plantilla copiada con éxito');
+      .then((response) => {
+        this.toastService.showFromResponse(response)
       })
       .catch((error) => {
         console.error('Error al copiar la plantilla:', error);
+        this.toastService.error('Error al copiar la plantilla:' + error)
       });
   }
 

@@ -11,11 +11,11 @@
 
             <div class="tooltip tooltip-bottom" data-tip="Inicializar mes">
                 <button class="btn btn-neutral" (click)="inicializarMesGastos()" aria-label="Inicializar mes">
-                    <i class="fi fi-bs-sign-in-alt"></i>
+                    <i class="fi fi-rr-home-location-alt"></i>
                     <span class="hidden sm:inline">Iniciar mes</span>
                 </button>
             </div>
-<!--             <button class="btn btn-neutral" (click)="sidebarService.toggle()">
+            <!--             <button class="btn btn-neutral" (click)="sidebarService.toggle()">
                 <i class="fi fi-bs-list"></i>
             </button> -->
 
@@ -29,60 +29,61 @@
     <!-- Conteo de estados y cantidades -->
     <div class="flex flex-wrap items-center gap-2 mt-2">
         @for (item of conteoPorEstado(); track item.id) {
-          @if(item.nombre === 'Sin empezar' || item.cantidad > 0) {
-            <div class="badge badge-soft whitespace-nowrap gap-1.5 px-3 py-1 text-xs sm:text-sm font-medium border border-base-300"
-              [style.background-color]="item.color">
-                <span>{{ item.nombre }}:</span>
-                <span class="font-bold">{{ item.cantidad }}</span>
-                <span class="font-bold">({{ item.suma | currency:'Gs. ':'symbol':'1.0-0' }})</span>
-            </div>
-          }
+        @if(item.nombre === 'Sin empezar' || item.cantidad > 0) {
+        <div class="badge badge-soft whitespace-nowrap gap-1.5 px-3 py-1 text-xs sm:text-sm font-medium border border-base-300"
+            [style.background-color]="item.color">
+            <span>{{ item.nombre }}:</span>
+            <span class="font-bold">{{ item.cantidad }}</span>
+            <span class="font-bold">({{ item.suma | currency:'Gs. ':'symbol':'1.0-0' }})</span>
+        </div>
+        }
         }
     </div>
 
     <div class="divider"></div>
-    <!--     <ul>
-        @for (pago of listaPagos(); track pago.id) {
-        <li>
-            ID Firebase: {{ pago.id }} |
-            Concepto: {{ pago.concepto }} |
-            Dia: {{ pago.dia_vencimiento }} |
-            Estado: {{ pago.estado }}
-        </li>
-        }
-    </ul> -->
     <div class="overflow-x-auto">
         <table class="table">
             <thead>
                 <tr>
-                    <!-- <th>ID</th> -->
-                    <th>Concepto</th>
-                    <th>Día</th>
-                    <!-- <th>Categoría</th> -->
-                    <th class="hidden md:flex">Monto Estimado</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                    <th class="table-cell text-center">Concepto</th>
+                    <th class="table-cell text-center">Día de pago</th>
+                    <th class="hidden md:table-cell text-center">Monto Estimado</th>
+                    <th class="table-cell text-center">Estado</th>
+                    <th class="table-cell text-center">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <!--  <tr>
-                    <th>1</th>
-                    <td>Cy Ganderton</td>
-                    <td>Quality Control Specialist</td>
-                    <td>Blue</td>
-                </tr> -->
                 @for (pago of pagos(); track pago.id) {
-                <tr [style.background-color]="pago.colorEstado">
-                    <!-- <td>{{pago.id}}</td> -->
-                    <td><b>{{pago.concepto}}</b></td>
-                    <td>{{pago.dia_vencimiento}}</td>
+                <tr [style.background-color]="pago.colorEstado" [class]="pago.nombreEstado === NOMBRE_ESTADO_DEFAULT ? (
+                        today === pago.dia_vencimiento ? 'outline-2 outline-primary font-bold' :
+                        today > pago.dia_vencimiento ? 'outline-2 outline-warning font-bold' : ''
+                        ) : ''">
+                    <td class="space-x-1 text-align-center"><b>{{pago.concepto}}</b>
+                        @if (today > pago.dia_vencimiento && pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                        <i class="fi fi-br-exclamation text-warning"></i>
+                        }
+                    </td>
+                    <td class="table-cell text-center">
+                        @if(pago.dia_vencimiento<today && pago.nombreEstado !=NOMBRE_ESTADO_DEFAULT){
+                            {{pago.dia_vencimiento}} } @if (today==pago.dia_vencimiento) { <span
+                            class="badge badge-primary badge-sm ml-1  whitespace-nowrap">Hoy</span>
+                            }
+
+                            @if (today > pago.dia_vencimiento && pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                            <span
+                                class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{today-pago.dia_vencimiento}}
+                                días
+                                tarde</span>
+                            }
+                    </td>
                     <!-- <td>
-                        <div class="badge badge-soft" [style.background-color]="pago.colorCategoria">
-                            {{pago.nombreCategoria}}</div>
-                    </td> -->
-                    <td class="hidden md:flex justify-end">{{pago.monto_estimado | currency:'Gs. ':'symbol':'1.0-0'}}</td>
+                            <div class="badge badge-soft" [style.background-color]="pago.colorCategoria">
+                                {{pago.nombreCategoria}}</div>
+                        </td> -->
+                    <td class="hidden md:table-cell text-right">{{pago.monto_estimado | currency:'Gs.
+                        ':'symbol':'1.0-0'}}
+                    </td>
                     <td>
-                        <!-- <div class="badge badge-soft" [style.background-color]="pago.colorEstado">{{pago.nombreEstado}}</div> -->
                         <select class="select select-sm select-neutral w-full max-w-xs"
                             (change)="cambiarEstado(pago.id, $event)">
                             @for (item of estados(); track item.id) {
@@ -92,9 +93,14 @@
                             }
                         </select>
                     </td>
-                    <td>
+                    <td class="flex space-x-1">
                         <div class="lg:tooltip" data-tip="Eliminar">
-                            <button class="btn btn-ghost" (click)="eliminar(pago)">
+                            <button class="btn btn-ghost">
+                                <i class="fi fi-ss-eye"></i>
+                            </button>
+                        </div>
+                        <div class="lg:tooltip" data-tip="Eliminar">
+                            <button class="btn btn-ghost" (click)="pedirConfirmacion(pago)">
                                 <i class="fi fi-rr-trash text-red-600"></i>
                             </button>
                         </div>
@@ -105,8 +111,10 @@
                     <td colspan="6" class="text-center">No hay registros.</td>
                 </tr>
                 }
-                <!-- class="bg-base-200" badge-[bg-{{pago.colorCategoria}}-500]-->
             </tbody>
         </table>
     </div>
+
+    <app-confirmation-modal-component [isOpen]="isConfirmationModalOpen()" title="Confirmar eliminación"
+        message="¿Seguro que quieres eliminar este registro?" (confirmed)="onConfirmDelete($event)" />
 </div>

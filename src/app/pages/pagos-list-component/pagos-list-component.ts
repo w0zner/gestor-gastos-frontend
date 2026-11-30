@@ -11,12 +11,13 @@ import { SidebarService } from '../../services/sidebar-service';
 import { ToastService } from '../../services/toast-service';
 import { Pago } from '../../interfaces/pago';
 import { TypeResponse } from '../../interfaces/operation-response';
+import { ConfirmationModalComponent } from '../confirmation-modal-component/confirmation-modal-component';
 
 @Component({
   selector: 'app-pagos-list-component',
   templateUrl: './pagos-list-component.html',
   styleUrl: './pagos-list-component.css',
-  imports: [CurrencyPipe]
+  imports: [CurrencyPipe, ConfirmationModalComponent]
 })
 export class PagosListComponent {
   private pagosService = inject(PagosService);
@@ -25,16 +26,19 @@ export class PagosListComponent {
   sidebarService = inject(SidebarService);
   toastService = inject(ToastService);
 
+  NOMBRE_ESTADO_DEFAULT = 'Sin empezar'
+
   private readonly coleccion_local = 'gastos';
   private readonly coleccion_foranea = 'plantillas';
 
   usuario = toSignal(user(this.auth), { initialValue: null });
 
+  today = new Date().getDate();
   mesActual = new Date().getMonth() + 1;
   anhoActual = new Date().getFullYear();
 
-  //categoriasMap: { [key: string]: any } = {};
-  //estadosMap: { [key: string]: any } = {};
+  isConfirmationModalOpen = signal(false);
+  selectedObject = signal<any | null>(null);
 
   listaPagos = signal<Pago[]>([]);
   cantidadPagos = signal(0);
@@ -116,6 +120,21 @@ export class PagosListComponent {
       console.log('Usuario actual:', this.usuario()?.uid);
       //});
     });
+  }
+
+  pedirConfirmacion(registro: Pago) {
+    this.selectedObject.set(registro);
+    this.isConfirmationModalOpen.set(true);
+  }
+
+  onConfirmDelete(confirmed: boolean) {
+    this.isConfirmationModalOpen.set(false);
+    const object = this.selectedObject();
+    this.selectedObject.set(null);
+
+    if (!confirmed || object === null) return;
+
+    this.eliminar(object);
   }
 
   async cambiarEstado(pagoId: string, event: Event) {
