@@ -67,17 +67,33 @@
                         }
                     </td>
                     <td class="table-cell text-center">
-                        @if(pago.dia_vencimiento<today && pago.nombreEstado !=NOMBRE_ESTADO_DEFAULT){
+
+                        @if(pago.mes == mesActual) {
+                        @if(pago.dia_vencimiento < today && pago.nombreEstado !=NOMBRE_ESTADO_DEFAULT){
                             {{pago.dia_vencimiento}} } @if (today==pago.dia_vencimiento) { <span
-                            class="badge badge-primary badge-sm ml-1  whitespace-nowrap">Hoy</span>
+                            class="badge badge-primary badge-sm ml-1  whitespace-nowrap">
+                            Hoy</span>
                             }
 
-                            @if (today > pago.dia_vencimiento && pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                            @if (today > pago.dia_vencimiento && pago.nombreEstado ===
+                            NOMBRE_ESTADO_DEFAULT) {
                             <span
                                 class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{today-pago.dia_vencimiento}}
                                 días
                                 tarde</span>
                             }
+                            }
+                            @if(mesActual > pago.mes) {
+                            @if (pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                            <span
+                                class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{(today+pago.dia_vencimiento)-pago.dia_vencimiento}}
+                                días
+                                tarde</span>
+                            } @else {
+                            {{pago.dia_vencimiento}}
+                            }
+                            }
+
                     </td>
                     <!-- <td>
                             <div class="badge badge-soft" [style.background-color]="pago.colorCategoria">
