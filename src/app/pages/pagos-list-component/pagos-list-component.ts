@@ -3,9 +3,9 @@ import { PagosService } from '../../services/pagos-service';
 import { Auth, user } from '@angular/fire/auth';
 import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
-import { collection, Firestore } from 'firebase/firestore';
+import { collection, DocumentReference, Firestore, getDoc } from 'firebase/firestore';
 import { collectionData } from '@angular/fire/firestore';
-import { combineLatest, forkJoin, map, switchMap } from 'rxjs';
+import { combineLatest, forkJoin, switchMap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { SidebarService } from '../../services/sidebar-service';
 import { ToastService } from '../../services/toast-service';
@@ -154,11 +154,19 @@ export class PagosListComponent {
         this.periodoAntepasado.anho
       ),
     }).pipe(
-      map(({ actual, pasado, antepasado }) => ({
-        pendienteActual: actual.find((p) => p.estadoNombre === 'Sin empezar'),
-        pendientePasado: pasado.some((p) => p.estadoNombre === 'Sin empezar'),
-        pendienteAntepasado: antepasado.some((p) => p.estadoNombre === 'Sin empezar'),
-      }))
+      switchMap(async ({ actual, pasado, antepasado }) => {
+        const [pendienteActual, pendientePasado, pendienteAntepasado] = await Promise.all([
+          this.tieneEstadoPendiente(actual),
+          this.tieneEstadoPendiente(pasado),
+          this.tieneEstadoPendiente(antepasado),
+        ]);
+
+        return {
+          pendienteActual,
+          pendientePasado,
+          pendienteAntepasado,
+        };
+      })
     ),
     {
       initialValue: {
@@ -168,6 +176,37 @@ export class PagosListComponent {
       },
     }
   );
+
+  private async tieneEstadoPendiente(pagos: any[]): Promise<boolean> {
+    if (!pagos.length) return false;
+
+    const resultados = await Promise.all(
+      pagos.map((p) => this.compararDatosInternos(p.estado, this.NOMBRE_ESTADO_DEFAULT))
+    );
+    return resultados.some(Boolean);
+  }
+
+  compararDatosInternos = async (
+    docRef: DocumentReference | null | undefined,
+    valorEsperado: string
+  ): Promise<boolean> => {
+    if (!docRef) return false;
+
+    try {
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const valorCampo: string = data['nombre'];
+        return valorCampo === valorEsperado;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Error al comparar datos internos:', error);
+      return false;
+    }
+  };
 
   estadoPago = computed<NivelEstado>(() => {
     const { pendienteActual, pendientePasado, pendienteAntepasado } = this.resumenPendientes();
