@@ -32,7 +32,7 @@
     <!-- Conteo de estados y cantidades -->
     <div class="flex flex-wrap items-center gap-2 mt-4">
         @for (item of conteoPorEstado(); track item.id) {
-        @if(item.nombre === 'Sin empezar' || item.cantidad > 0) {
+        @if(pagos().length > 0 && (item.nombre === 'Sin empezar' || item.cantidad > 0)) {
         <div class="badge badge-soft whitespace-nowrap gap-1.5 px-3 py-1 text-xs sm:text-sm font-medium border border-base-300"
             [style.background-color]="item.color">
             <span>{{ item.nombre }}:</span>
@@ -67,20 +67,18 @@
                         }
                     </td>
                     <td class="table-cell text-center">
-
                         @if(pago.mes == mesActual) {
-                        @if(pago.dia_vencimiento < today && pago.nombreEstado !=NOMBRE_ESTADO_DEFAULT){
-                            {{pago.dia_vencimiento}} } @if (today==pago.dia_vencimiento) { <span
+                            @if (today==pago.dia_vencimiento) { <span
                             class="badge badge-primary badge-sm ml-1  whitespace-nowrap">
                             Hoy</span>
-                            }
-
-                            @if (today > pago.dia_vencimiento && pago.nombreEstado ===
+                            } @else if (today > pago.dia_vencimiento && pago.nombreEstado ===
                             NOMBRE_ESTADO_DEFAULT) {
                             <span
                                 class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{today-pago.dia_vencimiento}}
                                 días
                                 tarde</span>
+                            } @else {
+                              {{pago.dia_vencimiento}}
                             }
                             }
                             @if(mesActual > pago.mes) {
