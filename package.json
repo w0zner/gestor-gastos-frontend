@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "release": "commit-and-tag-version"
   },
   "private": true,
   "packageManager": "npm@11.11.0",
@@ -29,6 +30,7 @@
     "@angular/cli": "^21.2.29",
     "@angular/compiler-cli": "^21.2.0",
     "@tailwindcss/postcss": "^4.1.12",
+    "commit-and-tag-version": "^13.5.0",
     "daisyui": "^5.7.50",
     "jsdom": "^28.0.0",
     "postcss": "^8.5.3",
