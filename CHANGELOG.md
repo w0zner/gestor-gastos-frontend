@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.0.2](https://github.com/w0zner/gestor-gastos-frontend/compare/v0.0.1...v0.0.2) (2026-12-03)
+
+### Bug Fixes
+
+* corrige alineacion en pie de pagina ([4438349](https://github.com/w0zner/gestor-gastos-frontend/commit/4438349ce6513877a9ae38c1e13b08c0c0284fcf))
+
 ## 0.0.1 (2026-12-03)
 
 ### Features
