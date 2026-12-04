@@ -68,29 +68,29 @@
                     </td>
                     <td class="table-cell text-center">
                         @if(pago.mes == mesActual) {
-                            @if (today==pago.dia_vencimiento) { <span
+                        @if (today==pago.dia_vencimiento) { <span
                             class="badge badge-primary badge-sm ml-1  whitespace-nowrap">
                             Hoy</span>
-                            } @else if (today > pago.dia_vencimiento && pago.nombreEstado ===
-                            NOMBRE_ESTADO_DEFAULT) {
-                            <span
-                                class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{today-pago.dia_vencimiento}}
-                                días
-                                tarde</span>
-                            } @else {
-                              {{pago.dia_vencimiento}}
-                            }
-                            }
-                            @if(mesActual > pago.mes) {
-                            @if (pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
-                            <span
-                                class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{(today+pago.dia_vencimiento)-pago.dia_vencimiento}}
-                                días
-                                tarde</span>
-                            } @else {
-                            {{pago.dia_vencimiento}}
-                            }
-                            }
+                        } @else if (today > pago.dia_vencimiento && pago.nombreEstado ===
+                        NOMBRE_ESTADO_DEFAULT) {
+                        <span
+                            class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{today-pago.dia_vencimiento}}
+                            días
+                            tarde</span>
+                        } @else {
+                        {{pago.dia_vencimiento}}
+                        }
+                        }
+                        @if(mesActual > pago.mes) {
+                        @if (pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                        <span
+                            class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{(today+pago.dia_vencimiento)-pago.dia_vencimiento}}
+                            días
+                            tarde</span>
+                        } @else {
+                        {{pago.dia_vencimiento}}
+                        }
+                        }
 
                     </td>
                     <!-- <td>
@@ -110,7 +110,7 @@
                             }
                         </select>
                     </td>
-                    <td class="flex space-x-1">
+                    <td class="table-cell text-center">
                         <div class="lg:tooltip" data-tip="Eliminar">
                             <button class="btn btn-ghost">
                                 <i class="fi fi-ss-eye"></i>
