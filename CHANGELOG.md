@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.1](https://github.com/w0zner/gestor-gastos-frontend/compare/v1.1.0...v1.1.1) (2026-12-04)
+
+### Bug Fixes
+
+* mejora en workflows ([a51495e](https://github.com/w0zner/gestor-gastos-frontend/commit/a51495e3f77effd5c47201b6ff20ba1d3792300f))
+
 ## [1.1.0](https://github.com/w0zner/gestor-gastos-frontend/compare/v1.0.3...v1.1.0) (2026-12-04)
 
 ### Features
