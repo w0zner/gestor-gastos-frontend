@@ -1,7 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
-@plugin 'daisyui';
+@plugin 'daisyui' {
+  themes: lofi --default, dark --prefersdark, cupcake, dracula;
+}
 
 /* En lugar de all/all, importamos solo las variantes utilizadas en la app */
 @import "@flaticon/flaticon-uicons/css/brands/all.css";

@@ -24,6 +24,7 @@ jobs:
           cat << 'EOF' > src/environments/environment.ts
           export const environment = {
             production: true,
+            theme: '${{ secrets.APP_THEME }}',
             firebaseConfig: {
               apiKey: "${{ secrets.FIREBASE_API_KEY }}",
               authDomain: "${{ secrets.FIREBASE_AUTH_DOMAIN }}",
