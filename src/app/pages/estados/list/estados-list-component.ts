@@ -6,6 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { EstadosFormComponent } from '../form/estados-form-component';
 import { ConfirmationModalComponent } from '../../../shared/confirmation-modal/confirmation-modal-component';
 import { ToastService } from '../../../services/toast-service';
+import { ESTADOS } from '../../../interfaces/estados'
 
 @Component({
   selector: 'app-estados-list-component',
@@ -76,6 +77,10 @@ export class EstadosListComponent {
       return;
     }
 
+    if (item.nombre == ESTADOS.DEFAULT) {
+      return;
+    }
+
     this.genericService.deleteDoc(this.coleccion_local, item.id)
       .then((response) => {
         console.log(`El registro con ID ${item.id} eliminada con éxito.`);
@@ -87,8 +92,12 @@ export class EstadosListComponent {
   }
 
   pedirConfirmacion(registro: any) {
-    this.selectedObject.set(registro);
-    this.isConfirmationModalOpen.set(true);
+    if (registro.nombre == ESTADOS.DEFAULT) {
+      return this.toastService.info('El estado seleccionado no se puede eliminar.')
+    } else {
+      this.selectedObject.set(registro);
+      this.isConfirmationModalOpen.set(true);
+    }
   }
 
   onConfirmDelete(confirmed: boolean) {
