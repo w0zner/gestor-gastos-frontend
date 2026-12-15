@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.3](https://github.com/w0zner/gestor-gastos-frontend/compare/v1.1.2...v1.1.3) (2026-12-15)
+
+### Bug Fixes
+
+* Se agrega confirmation modal en Estados y Categorias y Cambios estructurales ([d44eb88](https://github.com/w0zner/gestor-gastos-frontend/commit/d44eb886734c96a9fef47f7e2b75e45b11a2de91))
+
 ## [1.1.2](https://github.com/w0zner/gestor-gastos-frontend/compare/v1.1.1...v1.1.2) (2026-12-04)
 
 ## [1.1.1](https://github.com/w0zner/gestor-gastos-frontend/compare/v1.1.0...v1.1.1) (2026-12-04)
