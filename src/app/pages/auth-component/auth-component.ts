@@ -17,6 +17,7 @@ export class AuthComponent {
     const provider = new GoogleAuthProvider();
     signInWithPopup(this.auth, provider)
       .then((result) => {
+        console.log('DATA ', result)
         console.log('Usuario logueado con éxito', result.user.email);
         console.log("Bienvenido")
         this.router.navigateByUrl("/inicio")

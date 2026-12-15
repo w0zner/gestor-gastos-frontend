@@ -13,19 +13,21 @@
         </h4>
         <div class="flex space-x-2">
             <div>
-                <select class="select select-bordered" [value]="periodoSeleccionado()"
+                <select class="select focus:outline-none" [value]="periodoSeleccionado()"
                     (change)="periodoSeleccionado.set($any($event.target).value)">
                     <option value="actual">Mes actual</option>
                     <option value="pasado">Mes pasado</option>
                     <option value="antepasado">Mes antepasado</option>
                 </select>
             </div>
+            @if (pagos().length == 0) {
             <div class="tooltip tooltip-bottom" data-tip="Inicializar mes">
                 <button class="btn btn-neutral" (click)="inicializarMesGastos()" aria-label="Inicializar mes">
                     <i class="fi fi-rr-home-location-alt"></i>
                     <span class="hidden sm:inline">Iniciar mes</span>
                 </button>
             </div>
+            }
         </div>
     </header>
 
@@ -59,7 +61,7 @@
                 @for (pago of pagos(); track pago.id) {
                 <tr [style.background-color]="pago.colorEstado" [class]="pago.nombreEstado === NOMBRE_ESTADO_DEFAULT ? (
                         today === pago.dia_vencimiento ? 'outline-2 outline-primary font-bold' :
-                        today > pago.dia_vencimiento ? 'outline-2 outline-warning font-bold' : ''
+                        today > pago.dia_vencimiento ? 'shadow-[inset_0_-2px_0_0_var(--color-warning)] font-bold' : ''
                         ) : ''">
                     <td class="space-x-1 text-align-center"><b>{{pago.concepto}}</b>
                         @if (today > pago.dia_vencimiento && pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
@@ -101,7 +103,7 @@
                         ':'symbol':'1.0-0'}}
                     </td>
                     <td>
-                        <select class="select select-sm select-neutral w-full max-w-xs"
+                        <select class="select select-sm select-neutral w-full max-w-xs focus:outline-none"
                             (change)="cambiarEstado(pago.id, $event)">
                             @for (item of estados(); track item.id) {
                             <option [value]="item.id" [selected]="item.id === pago.estado.id">
