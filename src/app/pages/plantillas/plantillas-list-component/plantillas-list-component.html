@@ -35,7 +35,7 @@
                     <th>Categoría</th>
                     <th>Monto Estimado</th>
                     <th>Fecha de Creación</th>
-                    <th>Estado</th>
+                    <!-- <th>Estado</th> -->
                     <th>Activo</th>
                     <th>Acciones</th>
                 </tr>
@@ -47,16 +47,17 @@
                     <td><b>{{pago.concepto}}</b></td>
                     <td>{{pago.dia_vencimiento}}</td>
                     <td>
-                        <div class="badge badge-soft whitespace-nowrap" [style.background-color]="pago.colorCategoria">
+                        <div class="badge badge-soft whitespace-nowrap" [class.bg-base-200]="!pago.activo"
+                            [style.background-color]="pago.activo ? pago.colorCategoria : null">
                             {{pago.nombreCategoria}}</div>
                     </td>
                     <td>{{pago.monto_estimado | currency:'Gs. ':'symbol':'1.0-0'}}</td>
                     <td>{{pago.fecha_creacion | date :'dd/MM/yyyy'}}</td>
-                    <td>
+                    <!-- <td>
                         <div class="badge badge-soft whitespace-nowrap" [style.background-color]="pago.colorEstado">
                             {{pago.nombreEstado}}
                         </div>
-                    </td>
+                    </td> -->
                     <td>
                         <label class="swap">
                             <input type="checkbox" [checked]="pago.activo" (change)="cambiarActivo(pago, $event)" />

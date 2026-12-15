@@ -1,6 +1,6 @@
 import { Component, computed, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PagosService } from '../../services/pagos-service';
+import { PagosService } from '../../../services/pagos-service';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
@@ -30,35 +30,35 @@ interface Pago {
   styleUrl: './plantillas-form-component.css',
 })
 export class PlantillasFormComponent {
-    private fb = inject(FormBuilder);
-    private pagosService = inject(PagosService);
-    isOpen = input.required<boolean>();
-    item = input<any | null>(null);
+  private fb = inject(FormBuilder);
+  private pagosService = inject(PagosService);
+  isOpen = input.required<boolean>();
+  item = input<any | null>(null);
 
-    dialog= viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
 
 
-    close = output<void>();
-    save = output<{ id?: string; payload: Omit<Pago, 'id'> }>();
+  close = output<void>();
+  save = output<{ id?: string; payload: Omit<Pago, 'id'> }>();
 
-    mesActual = new Date().getMonth() + 1;
-    anoActual = new Date().getFullYear();
+  mesActual = new Date().getMonth() + 1;
+  anoActual = new Date().getFullYear();
 
-    categorias = toSignal(this.pagosService.getCategorias(), { initialValue: [] });
-    estados = toSignal(this.pagosService.getEstados(), { initialValue: [] });
+  categorias = toSignal(this.pagosService.getCategorias(), { initialValue: [] });
+  estados = toSignal(this.pagosService.getEstados(), { initialValue: [] });
 
-    categoriaDefault = computed(() => {
-      const cat = this.categorias();
-      console.log("Cat ", cat);
-      console.log("Cat default ", cat.length ? cat[0].id : '');
-      return cat.length ? cat[0].id : '';
-    });
+  categoriaDefault = computed(() => {
+    const cat = this.categorias();
+    console.log("Cat ", cat);
+    console.log("Cat default ", cat.length ? cat[0].id : '');
+    return cat.length ? cat[0].id : '';
+  });
 
-    estadoDefault = computed(() => {
-      const estados = this.estados();
-      const defaultEstado = estados.find(e => e.nombre === 'Sin empezar');
-      return defaultEstado ? defaultEstado.id : '';
-    })
+  estadoDefault = computed(() => {
+    const estados = this.estados();
+    const defaultEstado = estados.find(e => e.nombre === 'Sin empezar');
+    return defaultEstado ? defaultEstado.id : '';
+  })
 
 
   form = this.fb.group({
@@ -76,10 +76,10 @@ export class PlantillasFormComponent {
 
 
 
-/*   private formValue = toSignal(
-    this.form.valueChanges.pipe(startWith(this.form.getRawValue())),
-    { initialValue: this.form.getRawValue() }
-  ); */
+  /*   private formValue = toSignal(
+      this.form.valueChanges.pipe(startWith(this.form.getRawValue())),
+      { initialValue: this.form.getRawValue() }
+    ); */
 
   private formStatus = toSignal(
     this.form.statusChanges.pipe(startWith(this.form.status)),
@@ -125,7 +125,7 @@ export class PlantillasFormComponent {
       console.log("Dialog: ", el);
       console.log("Open: ", this.isOpen());
 
-      if(!el) return;
+      if (!el) return;
       this.isOpen() ? el.showModal() : el.close();
 
       const current = this.item();

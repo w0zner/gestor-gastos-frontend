@@ -5,12 +5,12 @@ export const routes: Routes = [
   {
     path: 'auth',
     loadComponent: () =>
-      import('./pages/auth-component/auth-component').then((m) => m.AuthComponent),
+      import('./pages/auth/auth/auth-component').then((m) => m.AuthComponent),
   },
   {
     path: 'inicio',
     loadComponent: () =>
-      import('./pages/parcial/inicio-component/inicio-component').then(
+      import('./pages/layout/inicio/inicio-component').then(
         (m) => m.InicioComponent
       ),
     canActivate: [AuthGuard],
@@ -18,7 +18,7 @@ export const routes: Routes = [
       {
         path: 'pagos',
         loadComponent: () =>
-          import('./pages/pagos-list-component/pagos-list-component').then(
+          import('./pages/pagos/list/pagos-list-component').then(
             (m) => m.PagosListComponent
           ),
       },
@@ -26,20 +26,20 @@ export const routes: Routes = [
         path: 'plantillas',
         loadComponent: () =>
           import(
-            './pages/plantillas-list-component/plantillas-list-component'
+            './pages/plantillas/plantillas-list-component/plantillas-list-component'
           ).then((m) => m.PlantillasListComponent),
       },
       {
         path: 'categorias',
         loadComponent: () =>
           import(
-            './pages/categorias-list-component/categorias-list-component'
+            './pages/categorias/list/categorias-list-component'
           ).then((m) => m.CategoriasListComponent),
       },
       {
         path: 'estados',
         loadComponent: () =>
-          import('./pages/estados-list-component/estados-list-component').then(
+          import('./pages/estados/list/estados-list-component').then(
             (m) => m.EstadosListComponent
           ),
       },

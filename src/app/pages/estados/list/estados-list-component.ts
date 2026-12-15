@@ -1,20 +1,26 @@
 import { Component, inject, signal } from '@angular/core';
-import { SidebarService } from '../../services/sidebar-service';
+import { SidebarService } from '../../../services/sidebar-service';
 import { Auth, user } from '@angular/fire/auth';
-import { GenericService } from '../../services/generic-service';
+import { GenericService } from '../../../services/generic-service';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { EstadosFormComponent } from '../estados-form-component/estados-form-component';
+import { EstadosFormComponent } from '../form/estados-form-component';
+import { ConfirmationModalComponent } from '../../../shared/confirmation-modal/confirmation-modal-component';
+import { ToastService } from '../../../services/toast-service';
 
 @Component({
   selector: 'app-estados-list-component',
-  imports: [EstadosFormComponent],
+  imports: [EstadosFormComponent, ConfirmationModalComponent],
   templateUrl: './estados-list-component.html',
   styleUrl: './estados-list-component.css',
 })
 export class EstadosListComponent {
   sidebarService = inject(SidebarService);
   private auth = inject(Auth);
+  private toastService = inject(ToastService);
   private genericService = inject(GenericService)
+
+  isConfirmationModalOpen = signal(false);
+  selectedObject = signal<any | null>(null);
 
   private readonly coleccion_local = 'estados';
 
@@ -36,7 +42,6 @@ export class EstadosListComponent {
   }
 
   closeModal() {
-    console.log('Cerrando modal...');
     this.isModalOpen.set(false);
     this.selectedItem.set(null);
   }
@@ -44,10 +49,12 @@ export class EstadosListComponent {
   async manejoGuardado(event: { id?: string; payload: Omit<any, 'id'> }) {
     if (event.id) {
       console.log('Guardando cambios en el pago con ID:', event.id, 'con datos:', event.payload);
-      await this.genericService.updateDoc(this.coleccion_local, event.id, event.payload);
+      const response = await this.genericService.updateDoc(this.coleccion_local, event.id, event.payload);
+      this.toastService.showFromResponse(response);
     } else {
       console.log('Creando nuevo pago con datos:', event.payload);
-      await this.genericService.createDoc(this.coleccion_local, event.payload);
+      const response = await this.genericService.createDoc(this.coleccion_local, event.payload);
+      this.toastService.showFromResponse(response);
     }
     this.closeModal();
   }
@@ -70,12 +77,28 @@ export class EstadosListComponent {
     }
 
     this.genericService.deleteDoc(this.coleccion_local, item.id)
-      .then(() => {
+      .then((response) => {
         console.log(`El registro con ID ${item.id} eliminada con éxito.`);
+        this.toastService.showFromResponse(response);
       })
       .catch((error) => {
         console.error('Error al eliminar la plantilla:', error);
       });
+  }
+
+  pedirConfirmacion(registro: any) {
+    this.selectedObject.set(registro);
+    this.isConfirmationModalOpen.set(true);
+  }
+
+  onConfirmDelete(confirmed: boolean) {
+    this.isConfirmationModalOpen.set(false);
+    const object = this.selectedObject();
+    this.selectedObject.set(null);
+
+    if (!confirmed || object === null) return;
+
+    this.eliminar(object);
   }
 
 }

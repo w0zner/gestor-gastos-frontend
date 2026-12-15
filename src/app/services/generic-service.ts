@@ -4,6 +4,7 @@ import { Auth, user } from '@angular/fire/auth';
 import { Firestore, collectionData } from '@angular/fire/firestore';
 import { addDoc, collection, deleteDoc, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { Observable } from 'rxjs';
+import { buildResponse, OperationResponse, TypeResponse } from '../interfaces/operation-response';
 
 @Injectable({
   providedIn: 'root',
@@ -19,18 +20,21 @@ export class GenericService {
     return collectionData(objectCollection, { idField: 'id' }) as Observable<any[]>
   }
 
-  async createDoc(nameColection: string, payload: any): Promise<void> {
+  async createDoc(nameColection: string, payload: any): Promise<OperationResponse> {
     const objectCollection = collection(this.firestore, nameColection);
+    const docu = await addDoc(objectCollection, payload);
 
-    await addDoc(objectCollection, payload);
+    return buildResponse(TypeResponse.OK, `Registro guardado con éxito.`, docu);
   }
 
-  async updateDoc(nameColection: string, id: string, payload: any): Promise<void> {
+  async updateDoc(nameColection: string, id: string, payload: any): Promise<OperationResponse> {
     const ref = doc(this.firestore, `${nameColection}/${id}`);
-    await updateDoc(ref, payload);
+    const docu = await updateDoc(ref, payload);
+
+    return buildResponse(TypeResponse.OK, `Registro guardado con éxito.`, docu);
   }
 
-  async deleteDoc(nameColection: string, id: string): Promise<void> {
+  async deleteDoc(nameColection: string, id: string): Promise<OperationResponse> {
     console.log('Intentando eliminar registro con ID:', id, ' de la coleccion ', nameColection);
     if (!id) {
       throw new Error('Se requiere un ID válido para eliminar el registro.');
@@ -38,6 +42,8 @@ export class GenericService {
 
     const docRef = doc(this.firestore, `${nameColection}/${id}`);
     await deleteDoc(docRef);
+
+    return buildResponse(TypeResponse.OK, `Registro con ID ${id} eliminado con éxito.`);
   }
 
   async copiarDocumento(sourceCollection: string, targetCollection: string, id: string): Promise<void> {

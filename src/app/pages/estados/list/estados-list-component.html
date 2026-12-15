@@ -1,6 +1,6 @@
 <div class="overflow-x-auto animate__animated animate__fadeIn">
     <header class="flex justify-between items-center w-full">
-        <h4 class="font-bold text-lg mb-2">Categorías
+        <h4 class="font-bold text-lg mb-2">Estados
         </h4>
         <div class="space-x-2">
             <button class="btn btn-neutral" (click)="openCreateModal()">
@@ -24,7 +24,7 @@
                 </tr>
             </thead>
             <tbody>
-                @for (item of categorias(); track item.id) {
+                @for (item of estados(); track item.id) {
                 <tr [style.background-color]="item.colorEstado">
                     <!-- <td>{{item.id}}</td> -->
                     <td><b>{{item.nombre}}</b></td>
@@ -44,14 +44,14 @@
                                 </button>
                             </div>
 
-                            <div class="lg:tooltip" data-tip="Editar" (click)="openEditModal(item)">
-                                <button class="btn btn-ghost">
+                            <div class="lg:tooltip" data-tip="Editar">
+                                <button class="btn btn-ghost" (click)="openEditModal(item)">
                                     <i class="fi fi-rr-edit"></i>
                                 </button>
                             </div>
 
                             <div class="lg:tooltip" data-tip="Eliminar">
-                                <button class="btn btn-ghost" (click)="eliminar(item)">
+                                <button class="btn btn-ghost" (click)="pedirConfirmacion(item)">
                                     <i class="fi fi-rr-trash text-red-600"></i>
                                 </button>
                             </div>
@@ -66,6 +66,9 @@
         </table>
     </div>
 
-    <app-categorias-form-component [isOpen]="isModalOpen()" [item]="selectedItem()" (close)="closeModal()"
+    <app-estados-form-component [isOpen]="isModalOpen()" [item]="selectedItem()" (close)="closeModal()"
         (save)="manejoGuardado($any($event))" />
+
+    <app-confirmation-modal-component [isOpen]="isConfirmationModalOpen()" title="Confirmar eliminación"
+        message="¿Seguro que quieres eliminar este registro?" (confirmed)="onConfirmDelete($event)" />
 </div>

@@ -1,17 +1,18 @@
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { PagosService } from '../../services/pagos-service';
+import { PagosService } from '../../../services/pagos-service';
 import { Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Auth, user } from '@angular/fire/auth';
 import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PlantillasService } from '../../../services/plantillas-service';
+import { SidebarService } from '../../../services/sidebar-service';
+import { ToastService } from '../../../services/toast-service';
+import { ConfirmationModalComponent } from '../../../shared/confirmation-modal/confirmation-modal-component';
 import { PlantillasFormComponent } from '../plantillas-form-component/plantillas-form-component';
-import { PlantillasService } from '../../services/plantillas-service';
-import { SidebarService } from '../../services/sidebar-service';
-import { Pago } from '../../interfaces/pago';
-import { buildResponse, TypeResponse } from '../../interfaces/operation-response';
-import { ToastService } from '../../services/toast-service';
-import { ConfirmationModalComponent } from '../confirmation-modal-component/confirmation-modal-component';
+import { ESTADOS } from '../../../interfaces/estados';
+import { Pago } from '../../../interfaces/pago';
+import { buildResponse, TypeResponse } from '../../../interfaces/operation-response';
 
 @Component({
   selector: 'app-plantillas-list-component',
@@ -25,6 +26,8 @@ export class PlantillasListComponent {
   private auth = inject(Auth);
   sidebarService = inject(SidebarService);
   toastService = inject(ToastService);
+
+  ESTADO_INICIAL_DEFAULT = ESTADOS.DEFAULT;
 
   private readonly coleccion_local = 'plantillas';
   private readonly coleccion_foranea = 'gastos';

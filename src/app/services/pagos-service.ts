@@ -34,8 +34,6 @@ export class PagosService {
   } */
 
   getPagosDelUsuario(mes: number, anho: number): Observable<any[]> {
-    //const estPendiente = this.estados().find(e => e.nombre === 'Sin empezar');
-
     return user(this.auth).pipe(
       switchMap(currentUser => {
         if (!currentUser) return of([]); // Si no hay usuario, lista vacía

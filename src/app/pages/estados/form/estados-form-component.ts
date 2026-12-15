@@ -2,7 +2,8 @@ import { Component, computed, effect, ElementRef, inject, input, output, viewChi
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { startWith } from 'rxjs';
-import { GenericService } from '../../services/generic-service';
+import { GenericService } from '../../../services/generic-service';
+import { ESTADOS } from '../../../interfaces/estados';
 
 @Component({
   selector: 'app-estados-form-component',
@@ -13,11 +14,12 @@ import { GenericService } from '../../services/generic-service';
 export class EstadosFormComponent {
   private fb = inject(FormBuilder);
   private genericService = inject(GenericService);
+  ESTADO_INICIAL_DEFAULT = ESTADOS.DEFAULT;
+
   isOpen = input.required<boolean>();
   item = input<any | null>(null);
 
   dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
-
 
   close = output<void>();
   save = output<{ id?: string; payload: Omit<any, 'id'> }>();
@@ -73,6 +75,10 @@ export class EstadosFormComponent {
           nombre: current.nombre,
           color: current.color
         });
+
+        if (current.nombre == this.ESTADO_INICIAL_DEFAULT) {
+          this.form.disable();
+        }
       } else {
         this.form.reset({
           nombre: '',

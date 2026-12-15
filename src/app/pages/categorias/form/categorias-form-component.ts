@@ -1,6 +1,6 @@
 import { Component, computed, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { GenericService } from '../../services/generic-service';
+import { GenericService } from '../../../services/generic-service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 

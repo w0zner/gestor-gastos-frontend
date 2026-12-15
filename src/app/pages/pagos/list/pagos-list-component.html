@@ -34,7 +34,7 @@
     <!-- Conteo de estados y cantidades -->
     <div class="flex flex-wrap items-center gap-2 mt-4">
         @for (item of conteoPorEstado(); track item.id) {
-        @if(pagos().length > 0 && (item.nombre === 'Sin empezar' || item.cantidad > 0)) {
+        @if(pagos().length > 0 && (item.nombre === ESTADO_INICIAL_DEFAULT || item.cantidad > 0)) {
         <div class="badge badge-soft whitespace-nowrap gap-1.5 px-3 py-1 text-xs sm:text-sm font-medium border border-base-300"
             [style.background-color]="item.color">
             <span>{{ item.nombre }}:</span>
@@ -59,12 +59,12 @@
             </thead>
             <tbody>
                 @for (pago of pagos(); track pago.id) {
-                <tr [style.background-color]="pago.colorEstado" [class]="pago.nombreEstado === NOMBRE_ESTADO_DEFAULT ? (
+                <tr [style.background-color]="pago.colorEstado" [class]="pago.nombreEstado === ESTADO_INICIAL_DEFAULT ? (
                         today === pago.dia_vencimiento ? 'outline-2 outline-primary font-bold' :
                         today > pago.dia_vencimiento ? 'shadow-[inset_0_-2px_0_0_var(--color-warning)] font-bold' : ''
                         ) : ''">
                     <td class="space-x-1 text-align-center"><b>{{pago.concepto}}</b>
-                        @if (today > pago.dia_vencimiento && pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                        @if (today > pago.dia_vencimiento && pago.nombreEstado === ESTADO_INICIAL_DEFAULT) {
                         <i class="fi fi-br-exclamation text-warning"></i>
                         }
                     </td>
@@ -74,7 +74,7 @@
                             class="badge badge-primary badge-sm ml-1  whitespace-nowrap">
                             Hoy</span>
                         } @else if (today > pago.dia_vencimiento && pago.nombreEstado ===
-                        NOMBRE_ESTADO_DEFAULT) {
+                        ESTADO_INICIAL_DEFAULT) {
                         <span
                             class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{today-pago.dia_vencimiento}}
                             días
@@ -84,7 +84,7 @@
                         }
                         }
                         @if(mesActual > pago.mes) {
-                        @if (pago.nombreEstado === NOMBRE_ESTADO_DEFAULT) {
+                        @if (pago.nombreEstado === ESTADO_INICIAL_DEFAULT) {
                         <span
                             class="badge badge-warning badge-sm ml-1  whitespace-nowrap">{{(today+pago.dia_vencimiento)-pago.dia_vencimiento}}
                             días

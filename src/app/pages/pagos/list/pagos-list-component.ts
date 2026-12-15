@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, output, signal } from '@angular/core';
-import { PagosService } from '../../services/pagos-service';
+import { PagosService } from '../../../services/pagos-service';
 import { Auth, user } from '@angular/fire/auth';
 import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
@@ -7,11 +7,12 @@ import { collection, DocumentReference, Firestore, getDoc } from 'firebase/fires
 import { collectionData } from '@angular/fire/firestore';
 import { combineLatest, forkJoin, switchMap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { SidebarService } from '../../services/sidebar-service';
-import { ToastService } from '../../services/toast-service';
-import { Pago } from '../../interfaces/pago';
-import { TypeResponse } from '../../interfaces/operation-response';
-import { ConfirmationModalComponent } from '../confirmation-modal-component/confirmation-modal-component';
+import { SidebarService } from '../../../services/sidebar-service';
+import { ToastService } from '../../../services/toast-service';
+import { Pago } from '../../../interfaces/pago';
+import { ConfirmationModalComponent } from '../../../shared/confirmation-modal/confirmation-modal-component';
+import { ESTADOS } from '../../../interfaces/estados';
+
 type Periodo = 'actual' | 'pasado' | 'antepasado';
 
 export type NivelEstado = {
@@ -33,7 +34,7 @@ export class PagosListComponent {
   sidebarService = inject(SidebarService);
   toastService = inject(ToastService);
 
-  NOMBRE_ESTADO_DEFAULT = 'Sin empezar'
+  ESTADO_INICIAL_DEFAULT = ESTADOS.DEFAULT;
 
   private readonly coleccion_local = 'gastos';
   private readonly coleccion_foranea = 'plantillas';
@@ -104,8 +105,8 @@ export class PagosListComponent {
     })
       .sort((a, b) => {
         // 1. Si uno es "Sin empezar" y el otro no, priorizamos "Sin empezar"
-        const aEsSinEmpezar = a.nombreEstado === 'Sin empezar';
-        const bEsSinEmpezar = b.nombreEstado === 'Sin empezar';
+        const aEsSinEmpezar = a.nombreEstado === this.ESTADO_INICIAL_DEFAULT;
+        const bEsSinEmpezar = b.nombreEstado === this.ESTADO_INICIAL_DEFAULT;
 
         if (aEsSinEmpezar && !bEsSinEmpezar) return -1;
         if (!aEsSinEmpezar && bEsSinEmpezar) return 1;
@@ -135,8 +136,8 @@ export class PagosListComponent {
         };
       })
       .sort((a, b) => {
-        if (a.nombre === 'Sin empezar') return -1;
-        if (b.nombre === 'Sin empezar') return 1;
+        if (a.nombre === this.ESTADO_INICIAL_DEFAULT) return -1;
+        if (b.nombre === this.ESTADO_INICIAL_DEFAULT) return 1;
         return a.nombre.localeCompare(b.nombre);
       });
   });
@@ -181,7 +182,7 @@ export class PagosListComponent {
     if (!pagos.length) return false;
 
     const resultados = await Promise.all(
-      pagos.map((p) => this.compararDatosInternos(p.estado, this.NOMBRE_ESTADO_DEFAULT))
+      pagos.map((p) => this.compararDatosInternos(p.estado, this.ESTADO_INICIAL_DEFAULT))
     );
     return resultados.some(Boolean);
   }
@@ -293,7 +294,6 @@ export class PagosListComponent {
       })
       .catch((error) => {
         console.error('Error al copiar la plantilla:', error);
-        this.toastService.notify(TypeResponse.ERROR, 'Error al eliminar la plantilla ' + error);
         this.toastService.error('Error al copiar la plantilla:' + error);
       });
   }
