@@ -1,5 +1,24 @@
 <div class="login-container animate__animated animate__fadeIn">
-  <div class="border border-gray-100 rounded-lg p-7 mb-6 items-center justify-center flex flex-col gap-4 shadow-xl">
+  <header>
+    @if(toastService.toasts().length > 0){
+    <div class="toast toast-top toast-end z-50 animate__animated animate__fadeIn">
+      @for (item of toastService.toasts(); track item.id) {
+      <div class="alert shadow-md" [class.alert-info]="item.type === 'info'"
+        [class.alert-success]="item.type === 'success'" [class.alert-warning]="item.type === 'warning'"
+        [class.alert-error]="item.type === 'error'">
+        <span class="text-white">{{ item.message }}</span>
+        <button type="button" class="btn btn-xs btn-ghost text-white" [class.hover:text-red-400]="item.type === 'error'"
+          [class.hover:text-yellow-400]="item.type === 'warning'" [class.hover:text-green-400]="item.type === 'success'"
+          [class.hover:text-blue-400]="item.type === 'info'" (click)="toastService.dismiss(item.id)">
+          ✕
+        </button>
+      </div>
+      }
+    </div>
+    }
+  </header>
+  <div
+    class="border border-gray-100 rounded-lg p-7 mb-6 items-center justify-center flex flex-col gap-4 shadow-xl mt-auto">
     <div class="flex flex-col justify-content-center items-center mb-6">
       <h2 class="font-bold">Bienvenido a Gesto</h2>
       <p>Ingresa para anotar tus pagos y plantillas de pagos.</p>
@@ -10,5 +29,7 @@
       Iniciar sesión con Google
     </button>
   </div>
-
+  <footer class="footer footer-center p-4 bg-base-100 text-base-content text-xs sm:text-sm mt-auto">
+    <p class="text-sm">R Lab - v{{ appVersion }} - © 2026</p>
+  </footer>
 </div>

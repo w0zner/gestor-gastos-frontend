@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Auth, GoogleAuthProvider, signInWithPopup, signOut, user } from '@angular/fire/auth';
 import { Router } from '@angular/router';
+import { version } from '../../../../../package.json'
+import { ToastService } from '../../../services/toast-service';
 
 @Component({
   selector: 'app-auth-component',
@@ -12,6 +14,8 @@ import { Router } from '@angular/router';
 export class AuthComponent {
   private auth = inject(Auth);
   private router = inject(Router);
+  toastService = inject(ToastService)
+  appVersion = version
 
   loginConGoogle() {
     const provider = new GoogleAuthProvider();
@@ -22,6 +26,9 @@ export class AuthComponent {
         console.log("Bienvenido")
         this.router.navigateByUrl("/inicio")
       })
-      .catch((error) => console.error('Error al loguear', error));
+      .catch((error) => {
+        this.toastService.error('Error inesperado al conectarse al servicio')
+        console.error('Error al loguear', error)
+      });
   }
 }

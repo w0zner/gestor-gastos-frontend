@@ -1,0 +1,29 @@
+@if (isOpen()) {
+<dialog #dialog id="my_modal_1" class="modal modal-middle">
+    <div class="modal-box w-11/12 max-w-md sm:w-9/12 md:w-6/12 lg:w-4/12 xl:w-3/12">
+        <form method="dialog">
+            <button class="btn btn-sm  absolute right-2 top-2" (click)="onClose()">✕</button>
+        </form>
+        <h3 class="text-base sm:text-lg font-bold break-words">Perfil</h3>
+        <p class="py-3 sm:py-4 text-sm sm:text-base break-words">{{ item().displayName }}</p>
+        {{ item().email }}
+        <!-- {{ item().metadata | json}} -->
+        <p>{{ item()?.metadata?.lastLoginAt | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+
+        <p>{{ item()?.metadata?.creationTime | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+
+        <div class="modal-action">
+            <!-- <form method="dialog" class="w-full sm:w-auto">
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                    <button type="button" class="btn bg-base-300 btn-md sm:btn-lg w-full sm:w-auto" (click)="cancel()">
+                        No
+                    </button>
+                    <button type="button" class="btn btn-success btn-md sm:btn-lg w-full sm:w-auto" (click)="confirm()">
+                        Si
+                    </button>
+                </div>
+            </form> -->
+        </div>
+    </div>
+</dialog>
+}
